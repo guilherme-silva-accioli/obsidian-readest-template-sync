@@ -24,8 +24,9 @@ export interface SyncSummary {
 }
 
 export function sanitizeFilename(name: string): string {
-  const cleaned = name
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ')
+  const withoutControl = Array.from(name, (ch) => (ch.charCodeAt(0) < 32 ? ' ' : ch)).join('');
+  const cleaned = withoutControl
+    .replace(/[<>:"/\\|?*]/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/\.+$/, '')
     .trim();

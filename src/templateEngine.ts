@@ -91,11 +91,12 @@ function createReadestNunjucksEnv(): nunjucks.Environment {
   env.addFilter('default', (value: unknown, defaultValue: unknown = '') =>
     value === undefined || value === null || value === '' ? defaultValue : value,
   );
-  env.addFilter('truncate', (value: string, length = 255, killwords = false, end = '...') => {
+  env.addFilter('truncate', (value: string, length: number = 255, killwords: boolean = false, end: string = '...') => {
     if (!value || typeof value !== 'string') return '';
-    if (value.length <= length) return value;
-    if (killwords) return value.slice(0, length) + end;
-    const truncated = value.slice(0, length);
+    const maxLen = typeof length === 'number' ? length : 255;
+    if (value.length <= maxLen) return value;
+    if (killwords) return value.slice(0, maxLen) + end;
+    const truncated = value.slice(0, maxLen);
     const lastSpace = truncated.lastIndexOf(' ');
     return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated) + end;
   });
@@ -122,9 +123,10 @@ function createReadestNunjucksEnv(): nunjucks.Environment {
   env.addFilter('last', (value: unknown[]) =>
     Array.isArray(value) && value.length > 0 ? value[value.length - 1] : undefined,
   );
-  env.addFilter('join', (value: unknown[], separator = '') =>
-    Array.isArray(value) ? value.join(separator) : '',
-  );
+  env.addFilter('join', (value: unknown[], separator: string = '') => {
+    if (!Array.isArray(value)) return '';
+    return value.join(typeof separator === 'string' ? separator : '');
+  });
   env.addFilter('nl2br', (value: string) =>
     typeof value === 'string' ? value.replace(/\n/g, '<br>\n') : '',
   );
@@ -136,9 +138,11 @@ function createReadestNunjucksEnv(): nunjucks.Environment {
           .join('\n')
       : '',
   );
-  env.addFilter('quoteRest', (value: unknown, prefix: string) =>
-    value === undefined || value === null ? '' : String(value).replace(/\n/g, `\n${prefix}`),
-  );
+  env.addFilter('quoteRest', (value: unknown, prefix: string) => {
+    if (typeof value === 'string') return value.replace(/\n/g, `\n${prefix}`);
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    return '';
+  });
 
   return env;
 }

@@ -111,9 +111,9 @@ export class ReadestTemplateSyncSettingTab extends PluginSettingTab {
         cls: 'readest-template-textarea',
       });
       ta.value = this.plugin.settings.overrideTemplate;
-      ta.addEventListener('change', async () => {
+      ta.addEventListener('change', () => {
         this.plugin.settings.overrideTemplate = ta.value;
-        await this.plugin.saveSettings();
+        void this.plugin.saveSettings();
       });
     }
 
@@ -171,8 +171,8 @@ export class ReadestTemplateSyncSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName('Auto-sync on Obsidian startup')
-      .setDesc('Disabled by default. Enable to run a full sync automatically when Obsidian opens.')
+      .setName('Auto-sync on startup')
+      .setDesc('Disabled by default. Enable to run a full sync automatically on startup.')
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.syncOnStartup).onChange(async (value) => {
           this.plugin.settings.syncOnStartup = value;

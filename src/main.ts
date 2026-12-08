@@ -107,14 +107,16 @@ export default class ReadestTemplateSyncPlugin extends Plugin {
         new Notice('Readest Template Sync: no annotated books found.');
         return;
       }
-      new ReadestBookPickerModal(this.app, books, async (book) => {
-        try {
-          const result = await this.syncService.syncSingleBook(book, this.settings, exportConfig);
-          new Notice(`Readest Template Sync: "${book.title}" (${result}).`);
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          new Notice(`Readest Template Sync error: ${msg}`);
-        }
+      new ReadestBookPickerModal(this.app, books, (book) => {
+        void this.syncService
+          .syncSingleBook(book, this.settings, exportConfig)
+          .then((result) => {
+            new Notice(`Readest Template Sync: "${book.title}" (${result}).`);
+          })
+          .catch((err: unknown) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            new Notice(`Readest Template Sync error: ${msg}`);
+          });
       }).open();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-readest-template-sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sync local Readest annotations into Obsidian using your Readest Nunjucks custom template.",
   "main": "main.js",
   "scripts": {
