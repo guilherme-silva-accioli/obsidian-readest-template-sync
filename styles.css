@@ -1,0 +1,12 @@
+.readest-template-setting {
+  display: block;
+}
+
+.readest-template-textarea {
+  width: 100%;
+  min-height: 220px;
+  margin-top: 8px;
+  font-family: var(--font-monospace);
+  font-size: 12px;
+  line-height: 1.45;
+}

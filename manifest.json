@@ -1,0 +1,10 @@
+{
+  "id": "readest-template-sync",
+  "name": "Readest Template Sync",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Sync local Readest annotations into Obsidian using your Readest Nunjucks custom template with safe, non-destructive updates.",
+  "author": "Guilherme Silva Accioli",
+  "authorUrl": "https://github.com/guilherme-silva-accioli",
+  "isDesktopOnly": true
+}

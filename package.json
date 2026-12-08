@@ -1,0 +1,21 @@
+{
+  "name": "obsidian-readest-template-sync",
+  "version": "1.0.0",
+  "description": "Sync local Readest annotations into Obsidian using your Readest Nunjucks custom template.",
+  "main": "main.js",
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "nunjucks": "^3.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nunjucks": "^3.2.6",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.7.3"
+  }
+}
