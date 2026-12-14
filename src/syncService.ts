@@ -1,5 +1,5 @@
-import * as fs from 'node:fs';
 import { App, normalizePath, TFile } from 'obsidian';
+import { nodeFs } from './nodeCompat';
 import {
   buildTemplateData,
   loadReadestLibraryBooks,
@@ -78,17 +78,16 @@ export class ReadestSyncService {
     settings: ReadestTemplateSyncSettings,
   ): Promise<string> {
     if (!settings.copyCovers || !book.coverDiskPath) return '';
-    if (!fs.existsSync(book.coverDiskPath)) return '';
+    if (!nodeFs.existsSync(book.coverDiskPath)) return '';
 
     const coverFolder = normalizePath(settings.coverFolder || 'Attachments/ReadestCovers');
     await this.ensureFolderExists(coverFolder);
     const targetPath = normalizePath(`${coverFolder}/${book.hash}.png`);
 
-    const sourceBytes = fs.readFileSync(book.coverDiskPath);
-    const arrayBuf = sourceBytes.buffer.slice(
-      sourceBytes.byteOffset,
-      sourceBytes.byteOffset + sourceBytes.byteLength,
-    );
+    const sourceBytes = nodeFs.readFileSync(book.coverDiskPath);
+    const copy = new Uint8Array(sourceBytes.byteLength);
+    copy.set(sourceBytes);
+    const arrayBuf: ArrayBuffer = copy.buffer;
 
     const existing = this.app.vault.getAbstractFileByPath(targetPath);
     if (existing instanceof TFile) {

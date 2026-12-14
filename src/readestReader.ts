@@ -1,6 +1,4 @@
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
+import { getNodeProcess, nodeFs, nodeOs, nodePath } from './nodeCompat';
 import {
   AnnotationLinkType,
   GroupByMode,
@@ -18,16 +16,17 @@ import {
 const READEST_WEB_BASE_URL = 'https://web.readest.com';
 
 export function getDefaultReadestDataDir(): string {
-  const platform = process.platform;
+  const proc = getNodeProcess();
+  const platform = proc.platform;
   if (platform === 'win32') {
-    const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-    return path.join(appData, 'com.bilingify.readest');
+    const appData = proc.env?.APPDATA || nodePath.join(nodeOs.homedir(), 'AppData', 'Roaming');
+    return nodePath.join(appData, 'com.bilingify.readest');
   }
   if (platform === 'darwin') {
-    return path.join(os.homedir(), 'Library', 'Application Support', 'com.bilingify.readest');
+    return nodePath.join(nodeOs.homedir(), 'Library', 'Application Support', 'com.bilingify.readest');
   }
-  const xdg = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
-  return path.join(xdg, 'com.bilingify.readest');
+  const xdg = proc.env?.XDG_DATA_HOME || nodePath.join(nodeOs.homedir(), '.local', 'share');
+  return nodePath.join(xdg, 'com.bilingify.readest');
 }
 
 export function resolveReadestPaths(configuredDir: string): {
@@ -36,17 +35,17 @@ export function resolveReadestPaths(configuredDir: string): {
   booksDir: string;
 } {
   const dataDir = configuredDir?.trim() ? configuredDir.trim() : getDefaultReadestDataDir();
-  const settingsPath = path.join(dataDir, 'settings.json');
+  const settingsPath = nodePath.join(dataDir, 'settings.json');
 
-  let booksDir = path.join(dataDir, 'Readest', 'Books');
-  if (fs.existsSync(path.join(dataDir, 'library.json'))) {
+  let booksDir = nodePath.join(dataDir, 'Readest', 'Books');
+  if (nodeFs.existsSync(nodePath.join(dataDir, 'library.json'))) {
     booksDir = dataDir;
-  } else if (fs.existsSync(path.join(dataDir, 'Books', 'library.json'))) {
-    booksDir = path.join(dataDir, 'Books');
-  } else if (fs.existsSync(settingsPath)) {
+  } else if (nodeFs.existsSync(nodePath.join(dataDir, 'Books', 'library.json'))) {
+    booksDir = nodePath.join(dataDir, 'Books');
+  } else if (nodeFs.existsSync(settingsPath)) {
     try {
-      const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8')) as ReadestSettingsFile;
-      if (settings.localBooksDir && fs.existsSync(path.join(settings.localBooksDir, 'library.json'))) {
+      const settings = JSON.parse(nodeFs.readFileSync(settingsPath, 'utf-8')) as ReadestSettingsFile;
+      if (settings.localBooksDir && nodeFs.existsSync(nodePath.join(settings.localBooksDir, 'library.json'))) {
         booksDir = settings.localBooksDir;
       }
     } catch {
@@ -58,9 +57,9 @@ export function resolveReadestPaths(configuredDir: string): {
 }
 
 export function readReadestExportConfig(settingsPath: string): ReadestNoteExportConfig | null {
-  if (!fs.existsSync(settingsPath)) return null;
+  if (!nodeFs.existsSync(settingsPath)) return null;
   try {
-    const raw = fs.readFileSync(settingsPath, 'utf-8');
+    const raw = nodeFs.readFileSync(settingsPath, 'utf-8');
     const parsed = JSON.parse(raw) as ReadestSettingsFile;
     return parsed.globalViewSettings?.noteExportConfig ?? null;
   } catch {
@@ -104,12 +103,12 @@ export function loadReadestLibraryBooks(
   exportConfig: ReadestNoteExportConfig | null,
   skipEmptyBooks: boolean,
 ): LoadedReadestBook[] {
-  const libraryPath = path.join(booksDir, 'library.json');
-  if (!fs.existsSync(libraryPath)) {
+  const libraryPath = nodePath.join(booksDir, 'library.json');
+  if (!nodeFs.existsSync(libraryPath)) {
     throw new Error(`Readest library.json not found at: ${libraryPath}`);
   }
 
-  const library = JSON.parse(fs.readFileSync(libraryPath, 'utf-8')) as ReadestLibraryEntry[];
+  const library = JSON.parse(nodeFs.readFileSync(libraryPath, 'utf-8')) as ReadestLibraryEntry[];
   const excludedColors = exportConfig?.excludedColors ?? [];
   const excludedStyles = exportConfig?.excludedStyles ?? [];
   const books: LoadedReadestBook[] = [];
@@ -117,13 +116,13 @@ export function loadReadestLibraryBooks(
   for (const entry of library) {
     if (!entry || !entry.hash || entry.deletedAt) continue;
 
-    const bookFolder = path.join(booksDir, entry.hash);
-    const configPath = path.join(bookFolder, 'config.json');
-    if (!fs.existsSync(configPath)) continue;
+    const bookFolder = nodePath.join(booksDir, entry.hash);
+    const configPath = nodePath.join(bookFolder, 'config.json');
+    if (!nodeFs.existsSync(configPath)) continue;
 
     let bookConfig: ReadestBookConfig;
     try {
-      bookConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as ReadestBookConfig;
+      bookConfig = JSON.parse(nodeFs.readFileSync(configPath, 'utf-8')) as ReadestBookConfig;
     } catch {
       continue;
     }
@@ -135,7 +134,7 @@ export function loadReadestLibraryBooks(
 
     if (skipEmptyBooks && annotations.length === 0) continue;
 
-    const coverCandidate = path.join(bookFolder, 'cover.png');
+    const coverCandidate = nodePath.join(bookFolder, 'cover.png');
     const title = cleanInvisibleChars(entry.title || entry.metadata?.title || entry.sourceTitle || entry.hash);
     const author = cleanInvisibleChars(entry.author || entry.metadata?.author || '');
 
@@ -144,7 +143,7 @@ export function loadReadestLibraryBooks(
       title,
       author,
       format: entry.format || 'PDF',
-      coverDiskPath: fs.existsSync(coverCandidate) ? coverCandidate : null,
+      coverDiskPath: nodeFs.existsSync(coverCandidate) ? coverCandidate : null,
       annotations,
       updatedAt: bookConfig.updatedAt || entry.updatedAt || Date.now(),
     });
