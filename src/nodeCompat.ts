@@ -1,6 +1,7 @@
 import * as rawFs from 'node:fs';
 import * as rawOs from 'node:os';
 import * as rawPath from 'node:path';
+import * as rawProcess from 'node:process';
 
 export interface NodeFsSubset {
   existsSync(filePath: string): boolean;
@@ -24,8 +25,8 @@ export interface NodeProcessSubset {
 export const nodeFs = rawFs as unknown as NodeFsSubset;
 export const nodeOs = rawOs as unknown as NodeOsSubset;
 export const nodePath = rawPath as unknown as NodePathSubset;
+export const nodeProcess = rawProcess as unknown as NodeProcessSubset;
 
 export function getNodeProcess(): NodeProcessSubset {
-  const g = globalThis as { process?: NodeProcessSubset };
-  return g.process ?? {};
+  return nodeProcess;
 }
